@@ -1,0 +1,58 @@
+# config.yaml
+# -----------
+# Central configuration for all hyperparameters and experiment settings.
+# run_experiments.py reads this file so every result is tied to explicit settings.
+
+data:
+  csv_path: "data/cs-training.csv"
+  test_size: 0.15          # fraction held out for test
+  val_size:  0.15          # fraction held out for validation
+  seed:      42
+
+preprocessing:
+  impute_cols: ["MonthlyIncome", "NumberOfDependents"]
+  winsor_pct:  0.99        # winsorize at 99th percentile
+
+training:
+  device:       "cpu"      # set to "cuda" if GPU available
+  batch_size:   1024
+  max_epochs:   100
+  patience:     10         # early-stopping patience (val AUROC)
+  lr:           0.001
+  weight_decay: 0.0001
+  grad_clip:    1.0
+
+imbalance_strategies:      # each model is tried with all three; best chosen on val AUROC
+  - weighted
+  - smote
+  - none
+
+models:
+  transformer:
+    d_model:  32
+    n_heads:  4
+    n_layers: 2
+    d_ff:     128
+    dropout:  0.1
+
+  cnn:
+    n_filters: 64
+    dropout:   0.3
+
+  resnet:
+    n_filters: 64           # same as cnn for fair ablation 2 comparison
+    dropout:   0.3
+
+xgboost:
+  n_estimators:     500
+  max_depth:        6
+  learning_rate:    0.05
+  subsample:        0.8
+  colsample_bytree: 0.8
+  early_stopping_rounds: 20
+  random_state:     42
+
+evaluation:
+  threshold:        0.5    # decision threshold for binary metrics
+  fairness_bins:    [0, 35, 60, 200]
+  fairness_labels:  ["Young (<35)", "Middle (35-60)", "Senior (60+)"]
